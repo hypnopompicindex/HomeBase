@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}MLB Standings - HomeBase{% endblock %}
+
+{% block content %}
+
+    <section class="standings-section mb-5">
+        <h2 class="section-title">Standings</h2>
+        <div class="row">
+            {% for division in divisions %}
+            <div class="col-md-6">
+                {% include "partials/standings_table.html" %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="news-section">
+        <h2 class="section-title">MLB News</h2>
+        <div class="row g-3">
+            {% for story in news %}
+                <div class="col-sm-3">
+                    <div class="news-card shadow-sm">
+                        {% if story.image %}
+                            <img src="{{ story.image }}" class="card-img-top" alt="{{ story.title }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="{{ story.link }}" target="_blank" class="text-decoration-none text-dark">{{ story.title }}</a>
+                            </h5>
+                            <div class="card-meta d-flex flex-column mt-2">
+                                <span class="text-muted">MLB.com</span>
+                                <span class="news-time">{{ story.pubDate|date:"M j, Y, g:i a" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-4">No news stories available.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="leaders-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title m-0">League Leaders</h2>
+            <a href="{% url 'leaderboards' %}" class="view-all-link">View All &rarr;</a>
+        </div>
+
+        <div class="row g-3 mb-5">
+            {% for category in stat_leaders %}
+            <div class="col-md-3">
+                <div class="leader-card shadow-sm">
+                    <div class="leader-card-header">
+                        {{ category.category }}
+                    </div>
+                    <div class="leader-card-body">
+                        <div class="leader-top-player">
+                            <div class="leader-player-info">
+                                <img src="{{ category.top_leader.headshot_url }}" alt="{{ category.top_leader.player }}" class="leader-player-img">
+                                <div>
+                                    <div class="leader-player-name">{{ category.top_leader.player }}</div>
+                                    <div class="leader-player-team text-uppercase">{{ category.top_leader.team|truncatechars:12 }}</div>
+                                </div>
+                            </div>
+                            <div class="leader-value">
+                                {{ category.top_leader.value }}
+                            </div>
+                        </div>
+                        <div class="leader-list">
+                            {% for leader in category.all_leaders|slice:"1:10" %}
+                            <div class="leader-list-item">
+                                <span class="text-truncate" style="max-width: 140px;">{{ forloop.counter|add:1 }}. {{ leader.player }}</span>
+                                <span class="fw-bold">{{ leader.value }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">No stat leaders available.</div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

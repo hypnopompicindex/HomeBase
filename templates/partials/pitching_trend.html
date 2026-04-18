@@ -1,0 +1,112 @@
+<div id="oopsPlusChartContainer">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">oOPS Performance Trend</h5>
+            </div>
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label for="seasonSelectPitching" class="small text-muted">Season:</label>
+                </div>
+                <div class="col-auto">
+                    <select name="season" id="seasonSelectPitching" class="form-select form-select-sm" 
+                            hx-get="{% url 'player_detail' player.id %}" 
+                            hx-target="#oopsPlusChartContainer" 
+                            hx-swap="outerHTML"
+                            hx-trigger="change">
+                        {% for s in available_seasons %}
+                        <option value="{{ s }}" {% if s == selected_season %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            {% if pitching_trend %}
+            <div id="oopsPlusChart" style="height: 250px;"></div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <p class="mb-0">No pitching data available for {{ selected_season }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% if pitching_trend %}
+        <div class="card-footer bg-light small text-muted">
+            Baseline ({{ league_avg_oops }}) represents the league average oOPS for {{ selected_season }}. Lower values are better.
+        </div>
+        {% endif %}
+    </div>
+    {% if pitching_trend %}
+    <script>
+        (function() {
+            const layoutConfig = {
+                margin: { t: 30, b: 40, l: 40, r: 20 },
+                font: { family: 'Inter, sans-serif' },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                xaxis: { showgrid: false },
+                showlegend: false
+            };
+            const pTrendDates = [{% for day in pitching_trend %}'{{ day.date }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+            const oopsData = [{% for day in pitching_trend %}{{ day.oops }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+            const rollingOopsData = [{% for day in pitching_trend %}{{ day.rolling_oops }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+            const pBarTrace = {
+                x: pTrendDates,
+                y: oopsData,
+                type: 'bar',
+                name: 'Game oOPS',
+                marker: { color: '#dc3545', opacity: 0.7 }
+            };
+
+            const pWaveTrace = {
+                x: pTrendDates,
+                y: rollingOopsData,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: { shape: 'spline', smoothing: 1.3, width: 3, color: '#dc3545' },
+                name: '10-Game Avg',
+                fill: 'tozeroy',
+                fillcolor: 'rgba(220, 53, 69, 0.1)'
+            };
+
+            const pBaselineTrace = {
+                x: pTrendDates,
+                y: Array(pTrendDates.length).fill({{ league_avg_oops }}),
+                type: 'scatter',
+                mode: 'lines',
+                line: { dash: 'dash', width: 2, color: '#6c757d' },
+                name: 'League Avg ({{ league_avg_oops }})',
+                hoverinfo: 'none'
+            };
+
+            window.renderPitchingChart = function() {
+                const chartDiv = document.getElementById('oopsPlusChart');
+                if (!chartDiv) return;
+
+                const data = [pWaveTrace, pBaselineTrace];
+
+                Plotly.newPlot(chartDiv, data, {
+                    ...layoutConfig,
+                    yaxis: { title: 'oOPS', range: [0, Math.max(...oopsData, 1.500)] },
+                    margin: { t: 10, b: 40, l: 40, r: 10 },
+                    showlegend: false
+                }, {responsive: true, displayModeBar: false});
+            };
+
+            const tryRenderPitching = function() {
+                const chartDiv = document.getElementById('oopsPlusChart');
+                if (chartDiv && typeof Plotly !== 'undefined') {
+                    renderPitchingChart();
+                } else if (chartDiv) {
+                    // If element exists but Plotly not ready, retry in 50ms
+                    setTimeout(tryRenderPitching, 50);
+                }
+            };
+
+            // Initialize with wave chart
+            tryRenderPitching();
+        })();
+    </script>
+    {% endif %}
+</div>

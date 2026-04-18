@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team.name }} - HomeBase{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="row">
+    <div class="col-12 text-center">
+        <div class="alert alert-danger">{{ error }}</div>
+        <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+    </div>
+</div>
+{% else %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-2 text-center">
+        <img src="{{ logo_url }}" alt="{{ team.name }} Logo" class="img-fluid" style="max-height: 120px;">
+    </div>
+    <div class="col-md-10">
+        <h1>{{ team.name }}</h1>
+        {% if standings %}
+        <div class="team-record-info">
+            <span class="team-rank me-2" style="color: var(--accent-blue); font-weight: bold;">{{ standings.rank }} in {{ standings.division }}</span>
+            <span>{{ standings.wins }}-{{ standings.losses }} ({{ standings.pct }})</span>
+            {% if standings.gb != "-" %}
+            <span class="ms-2">| {{ standings.gb }}</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <!-- Active Roster -->
+    <div class="col-12 mb-5">
+        <h3 class="mb-3">Hitters</h3>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-4 roster-table">
+                <thead class="table-blue">
+                    <tr>
+                        <th class="text-center" style="width: 50px;">Pos</th>
+                        <th class="text-center" style="width: 50px;">#</th>
+                        <th>Player</th>
+                        <th class="text-center">Age</th>
+                        <th class="text-center">B</th>
+                        <th class="text-center">T</th>
+                        <th class="text-center">PA</th>
+                        <th class="text-center">H</th>
+                        <th class="text-center">2B</th>
+                        <th class="text-center">3B</th>
+                        <th class="text-center">HR</th>
+                        <th class="text-center">SB</th>
+                        <th class="text-center">SO%</th>
+                        <th class="text-center">BB%</th>
+                        <th class="text-center">AVG</th>
+                        <th class="text-center">OBP</th>
+                        <th class="text-center">OPS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in hitters %}
+                    <tr>
+                        <td class="text-center fw-bold">{{ player.position }}</td>
+                        <td class="text-center text-primary">{{ player.number }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ player.headshot_url }}" alt="{{ player.name }}" class="roster-player-img me-2">
+                                <a href="{% url 'player_detail' player.id %}" class="text-decoration-none fw-semibold text-dark">{{ player.name }}</a>
+                            </div>
+                        </td>
+                        <td class="text-center">{{ player.stats.age|default:"-" }}</td>
+                        <td class="text-center">{{ player.bat_side|default:"-" }}</td>
+                        <td class="text-center">{{ player.pitch_hand|default:"-" }}</td>
+                        <td class="text-center">{{ player.stats.plateAppearances|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.hits|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.doubles|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.triples|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.homeRuns|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.stolenBases|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.strikeOutsPerPlateAppearance|default:".000" }}</td>
+                        <td class="text-center">{{ player.stats.walksPerPlateAppearance|default:".000" }}</td>
+                        <td class="text-center">{{ player.stats.avg|default:".000" }}</td>
+                        <td class="text-center">{{ player.stats.obp|default:".000" }}</td>
+                        <td class="text-center fw-bold">{{ player.stats.ops|default:".000" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="17" class="text-center py-4">No hitting data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="mb-3">Pitchers</h3>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-4 roster-table">
+                <thead class="table-blue">
+                    <tr>
+                        <th class="text-center" style="width: 50px;">Pos</th>
+                        <th class="text-center" style="width: 50px;">#</th>
+                        <th>Player</th>
+                        <th class="text-center">Age</th>
+                        <th class="text-center">G</th>
+                        <th class="text-center">IP</th>
+                        <th class="text-center">BF</th>
+                        <th class="text-center">ERA</th>
+                        <th class="text-center">SO</th>
+                        <th class="text-center">BB</th>
+                        <th class="text-center">SO%</th>
+                        <th class="text-center">BB%</th>
+                        <th class="text-center">OPS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in pitchers %}
+                    <tr>
+                        <td class="text-center fw-bold">{{ player.position }}</td>
+                        <td class="text-center text-primary">{{ player.number }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ player.headshot_url }}" alt="{{ player.name }}" class="roster-player-img me-2">
+                                <a href="{% url 'player_detail' player.id %}" class="text-decoration-none fw-semibold text-dark">{{ player.name }}</a>
+                            </div>
+                        </td>
+                        <td class="text-center">{{ player.stats.age|default:"-" }}</td>
+                        <td class="text-center">{{ player.stats.gamesPlayed|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.inningsPitched|default:"0.0" }}</td>
+                        <td class="text-center">{{ player.stats.battersFaced|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.era|default:"-.--" }}</td>
+                        <td class="text-center">{{ player.stats.strikeOuts|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.baseOnBalls|default:"0" }}</td>
+                        <td class="text-center">{{ player.stats.strikeOutsPerPlateAppearance|default:".000" }}</td>
+                        <td class="text-center">{{ player.stats.walksPerPlateAppearance|default:".000" }}</td>
+                        <td class="text-center fw-bold">{{ player.stats.ops|default:".000" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="13" class="text-center py-4">No pitching data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Team News -->
+    <div class="col-12 mb-5">
+        <h3 class="mb-4">{{ team.name }} News</h3>
+        <div class="row g-3">
+            {% for story in news %}
+                <div class="col-sm-3">
+                    <div class="news-card shadow-sm h-100">
+                        {% if story.image %}
+                            <img src="{{ story.image }}" class="card-img-top" alt="{{ story.title }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="{{ story.link }}" target="_blank" class="text-decoration-none text-dark">{{ story.title }}</a>
+                            </h5>
+                            <div class="card-meta d-flex flex-column mt-2">
+                                <span class="text-muted small">{{ story.source|default:"MLB.com" }}</span>
+                                <span class="news-time text-muted small">{{ story.pubDate }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-4">No recent news found for the {{ team.teamName }}.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Team Leaders -->
+    <div class="col-12 mb-5">
+        <h3 class="mb-4">Team Leaders</h3>
+        <div class="row g-3">
+            {% for category in stat_leaders %}
+            <div class="col-md-3">
+                <div class="leader-card shadow-sm h-100">
+                    <div class="leader-card-header">
+                        {{ category.category }}
+                    </div>
+                    <div class="leader-card-body">
+                        <div class="leader-top-player">
+                            <div class="leader-player-info">
+                                <img src="{{ category.top_leader.headshot_url }}" alt="{{ category.top_leader.player }}" class="leader-player-img">
+                                <div>
+                                    <div class="leader-player-name">{{ category.top_leader.player }}</div>
+                                    <div class="leader-player-team text-uppercase">{{ category.top_leader.team|truncatechars:12 }}</div>
+                                </div>
+                            </div>
+                            <div class="leader-value">
+                                {{ category.top_leader.value }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">No team leaders available.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .x-small {
+        font-size: 0.75rem;
+    }
+    .roster-table thead.table-blue th {
+        background-color: #5891CD;
+        color: white;
+        font-weight: 500;
+        border: none;
+        padding: 8px 4px;
+        font-size: 0.85rem;
+    }
+    .roster-table tbody td {
+        padding: 8px 4px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.9rem;
+    }
+    .roster-player-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #ddd;
+    }
+    .text-primary {
+        color: #007bff !important;
+    }
+</style>
+{% endblock %}

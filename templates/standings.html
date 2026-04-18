@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}MLB Standings - HomeBase{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2>Standings</h2>
+    </div>
+</div>
+
+<div class="row">
+    {% for league in leagues %}
+    <div class="col-lg-6 mb-5">
+        <h3 class="mb-3 text-center">{{ league.name }}</h3>
+        {% for division in league.divisions %}
+            {% include "partials/standings_table.html" %}
+        {% endfor %}
+    </div>
+    {% empty %}
+    <div class="col-12 text-center">
+        <div class="alert alert-info">No league standings data available at this time.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

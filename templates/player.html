@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.fullName }} - HomeBase{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-auto">
+        <img src="https://content.mlb.com/images/headshots/current/168x168/{{ player.id }}@2x.png" 
+             class="img-fluid rounded border shadow-sm" alt="{{ player.fullName }}" 
+             style="width: 168px; height: 168px; background-color: #f8f9fa;">
+    </div>
+    <div class="col-md">
+        <div class="d-flex align-items-center mb-0">
+            <h1 class="display-4 fw-bold mb-0 me-3">{{ player.fullName }}</h1>
+            {% if player.currentTeam.id %}
+            <a href="{% url 'team_detail' player.currentTeam.id %}">
+                <img src="https://www.mlbstatic.com/team-logos/{{ player.currentTeam.id }}.svg" alt="{{ player.currentTeam.name }}" style="max-height: 50px;">
+            </a>
+            {% endif %}
+        </div>
+        <p class="lead mb-2">
+            #{{ player.primaryNumber }} | {{ player.primaryPosition.name }} | {{ player.currentTeam.name }}
+        </p>
+        <div class="row">
+            <div class="col-auto">
+                <strong>Age:</strong> {{ player.currentAge }}
+            </div>
+            <div class="col-auto">
+                <strong>Height:</strong> {{ player.height }}
+            </div>
+            <div class="col-auto">
+                <strong>Weight:</strong> {{ player.weight }} lbs
+            </div>
+            <div class="col-auto">
+                <strong>Bats/Throws:</strong> {{ player.batSide.code }}/{{ player.pitchHand.code }}
+            </div>
+            <div class="col-auto">
+                <strong>Birthplace:</strong> {{ player.birthCity }}, {{ player.birthCountry }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-auto">
+                <strong>Drafted:</strong> {% if player.draftYear %}{{ player.draftYear }}{% else %}Undrafted / International Signing{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="statTabs" role="tablist">
+    {% if has_hitting %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="hitting-tab" data-bs-toggle="tab" data-bs-target="#hitting" type="button" role="tab" aria-controls="hitting" aria-selected="true">Hitting Stats</button>
+    </li>
+    {% endif %}
+    {% if has_pitching %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if not has_hitting %}active{% endif %}" id="pitching-tab" data-bs-toggle="tab" data-bs-target="#pitching" type="button" role="tab" aria-controls="pitching" aria-selected="{% if not has_hitting %}true{% else %}false{% endif %}">Pitching Stats</button>
+    </li>
+    {% endif %}
+</ul>
+
+<div class="tab-content" id="statTabsContent">
+    {% if has_hitting %}
+    <div class="tab-pane fade show active" id="hitting" role="tabpanel" aria-labelledby="hitting-tab">
+        <!-- Year-by-Year Hitting -->
+        <h3 class="mb-3">Season-by-Season Hitting</h3>
+        <div class="table-responsive mb-5 shadow-sm">
+            <table class="table table-sm table-hover table-bordered mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Year</th>
+                        <th>Team</th>
+                        <th class="text-center">G</th>
+                        <th class="text-center">PA</th>
+                        <th class="text-center">AB</th>
+                        <th class="text-center">R</th>
+                        <th class="text-center">H</th>
+                        <th class="text-center">HR</th>
+                        <th class="text-center">RBI</th>
+                        <th class="text-center">SB</th>
+                        <th class="text-center">BB%</th>
+                        <th class="text-center">SO%</th>
+                        <th class="text-center">AVG</th>
+                        <th class="text-center">OBP</th>
+                        <th class="text-center">SLG</th>
+                        <th class="text-center">OPS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for split in stats.hitting.yearByYear %}
+                    <tr>
+                        <td>{{ split.season }}</td>
+                        <td>{{ split.team.name }}</td>
+                        <td class="text-center">{{ split.stat.gamesPlayed }}</td>
+                        <td class="text-center">{{ split.stat.plateAppearances }}</td>
+                        <td class="text-center">{{ split.stat.atBats }}</td>
+                        <td class="text-center">{{ split.stat.runs }}</td>
+                        <td class="text-center">{{ split.stat.hits }}</td>
+                        <td class="text-center">{{ split.stat.homeRuns }}</td>
+                        <td class="text-center">{{ split.stat.rbi }}</td>
+                        <td class="text-center">{{ split.stat.stolenBases }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.walkPercentage|floatformat:3 }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.strikeOutPercentage|floatformat:3 }}</td>
+                        <td class="text-center fw-semibold">{{ split.stat.avg }}</td>
+                        <td class="text-center">{{ split.stat.obp }}</td>
+                        <td class="text-center">{{ split.stat.slg }}</td>
+                        <td class="text-center fw-bold">{{ split.stat.ops }}</td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Career Hitting -->
+                    {% for split in stats.hitting.career %}
+                    <tr class="table-secondary fw-bold">
+                        <td colspan="2">CAREER</td>
+                        <td class="text-center">{{ split.stat.gamesPlayed }}</td>
+                        <td class="text-center">{{ split.stat.plateAppearances }}</td>
+                        <td class="text-center">{{ split.stat.atBats }}</td>
+                        <td class="text-center">{{ split.stat.runs }}</td>
+                        <td class="text-center">{{ split.stat.hits }}</td>
+                        <td class="text-center">{{ split.stat.homeRuns }}</td>
+                        <td class="text-center">{{ split.stat.rbi }}</td>
+                        <td class="text-center">{{ split.stat.stolenBases }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.walkPercentage|floatformat:3 }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.strikeOutPercentage|floatformat:3 }}</td>
+                        <td class="text-center">{{ split.stat.avg }}</td>
+                        <td class="text-center">{{ split.stat.obp }}</td>
+                        <td class="text-center">{{ split.stat.slg }}</td>
+                        <td class="text-center">{{ split.stat.ops }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4">
+            <!-- Season Projections on the Left -->
+            <div class="col-lg-5 mb-4">
+                <h3 class="mb-3">Season Projections</h3>
+                <div class="table-responsive shadow-sm mb-4">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-center">Projection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for split in stats.hitting.projected %}
+                            <tr><td>Games</td><td class="text-center">{{ split.stat.gamesPlayed }}</td></tr>
+                            <tr><td>At Bats</td><td class="text-center">{{ split.stat.atBats }}</td></tr>
+                            <tr><td>Runs</td><td class="text-center">{{ split.stat.runs }}</td></tr>
+                            <tr><td>Hits</td><td class="text-center">{{ split.stat.hits }}</td></tr>
+                            <tr><td>Home Runs</td><td class="text-center">{{ split.stat.homeRuns }}</td></tr>
+                            <tr><td>RBI</td><td class="text-center">{{ split.stat.rbi }}</td></tr>
+                            <tr><td>Stolen Bases</td><td class="text-center">{{ split.stat.stolenBases }}</td></tr>
+                            <tr><td>AVG</td><td class="text-center fw-bold">{{ split.stat.avg }}</td></tr>
+                            <tr><td>OBP</td><td class="text-center">{{ split.stat.obp }}</td></tr>
+                            <tr><td>SLG</td><td class="text-center">{{ split.stat.slg }}</td></tr>
+                            <tr><td>OPS</td><td class="text-center fw-bold">{{ split.stat.ops }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="2" class="text-center">No projections available</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Last 10 Games Details on the Right -->
+            <div class="col-lg-7 mb-4">
+                {% if last_10_hitting_logs %}
+                <h3 class="mb-3">Last 10 Games Details</h3>
+                <div class="table-responsive shadow-sm">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Opponent</th>
+                                <th class="text-center">AB</th>
+                                <th class="text-center">R</th>
+                                <th class="text-center">H</th>
+                                <th class="text-center">HR</th>
+                                <th class="text-center">RBI</th>
+                                <th class="text-center">BB</th>
+                                <th class="text-center">SO</th>
+                                <th class="text-center">AVG</th>
+                                <th class="text-center">OPS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in last_10_hitting_logs %}
+                            <tr>
+                                <td>{{ log.date }}</td>
+                                <td>{{ log.opponent.name }}</td>
+                                <td class="text-center">{{ log.stat.atBats }}</td>
+                                <td class="text-center">{{ log.stat.runs }}</td>
+                                <td class="text-center">{{ log.stat.hits }}</td>
+                                <td class="text-center">{{ log.stat.homeRuns }}</td>
+                                <td class="text-center">{{ log.stat.rbi }}</td>
+                                <td class="text-center">{{ log.stat.baseOnBalls }}</td>
+                                <td class="text-center">{{ log.stat.strikeOuts }}</td>
+                                <td class="text-center">{{ log.stat.avg }}</td>
+                                <td class="text-center fw-bold">{{ log.stat.ops }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No recent game logs available for the selected season.</p>
+                {% endif %}
+            </div>
+
+            <!-- OPS Performance Trend across full page -->
+            <div class="col-12">
+                {% include "partials/hitting_trend.html" %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if has_pitching %}
+    <div class="tab-pane fade {% if not has_hitting %}show active{% endif %}" id="pitching" role="tabpanel" aria-labelledby="pitching-tab">
+        <!-- Year-by-Year Pitching -->
+        <h3 class="mb-3">Season-by-Season Pitching</h3>
+        <div class="table-responsive mb-5 shadow-sm">
+            <table class="table table-sm table-hover table-bordered mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Year</th>
+                        <th>Team</th>
+                        <th class="text-center">W-L</th>
+                        <th class="text-center">ERA</th>
+                        <th class="text-center">G</th>
+                        <th class="text-center">GS</th>
+                        <th class="text-center">IP</th>
+                        <th class="text-center">H</th>
+                        <th class="text-center">ER</th>
+                        <th class="text-center">BB</th>
+                        <th class="text-center">SO</th>
+                        <th class="text-center">WHIP</th>
+                        <th class="text-center">BB%</th>
+                        <th class="text-center">SO%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for split in stats.pitching.yearByYear %}
+                    <tr>
+                        <td>{{ split.season }}</td>
+                        <td>{{ split.team.name }}</td>
+                        <td class="text-center">{{ split.stat.wins }}-{{ split.stat.losses }}</td>
+                        <td class="text-center fw-bold">{{ split.stat.era }}</td>
+                        <td class="text-center">{{ split.stat.gamesPlayed }}</td>
+                        <td class="text-center">{{ split.stat.gamesStarted }}</td>
+                        <td class="text-center">{{ split.stat.inningsPitched }}</td>
+                        <td class="text-center">{{ split.stat.hits }}</td>
+                        <td class="text-center">{{ split.stat.earnedRuns }}</td>
+                        <td class="text-center">{{ split.stat.baseOnBalls }}</td>
+                        <td class="text-center">{{ split.stat.strikeOuts }}</td>
+                        <td class="text-center">{{ split.stat.whip }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.walkPercentage|floatformat:3 }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.strikeOutPercentage|floatformat:3 }}</td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Career Pitching -->
+                    {% for split in stats.pitching.career %}
+                    <tr class="table-secondary fw-bold">
+                        <td colspan="2">CAREER</td>
+                        <td class="text-center">{{ split.stat.wins }}-{{ split.stat.losses }}</td>
+                        <td class="text-center">{{ split.stat.era }}</td>
+                        <td class="text-center">{{ split.stat.gamesPlayed }}</td>
+                        <td class="text-center">{{ split.stat.gamesStarted }}</td>
+                        <td class="text-center">{{ split.stat.inningsPitched }}</td>
+                        <td class="text-center">{{ split.stat.hits }}</td>
+                        <td class="text-center">{{ split.stat.earnedRuns }}</td>
+                        <td class="text-center">{{ split.stat.baseOnBalls }}</td>
+                        <td class="text-center">{{ split.stat.strikeOuts }}</td>
+                        <td class="text-center">{{ split.stat.whip }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.walkPercentage|floatformat:3 }}</td>
+                        <td class="text-center text-muted small">{{ split.stat.strikeOutPercentage|floatformat:3 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4">
+            <!-- Season Projections on the Left -->
+            <div class="col-lg-5 mb-4">
+                <h3 class="mb-3">Season Projections</h3>
+                <div class="table-responsive shadow-sm mb-4">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-center">Projection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for split in stats.pitching.projected %}
+                            <tr><td>Wins</td><td class="text-center">{{ split.stat.wins }}</td></tr>
+                            <tr><td>Losses</td><td class="text-center">{{ split.stat.losses }}</td></tr>
+                            <tr><td>ERA</td><td class="text-center fw-bold">{{ split.stat.era }}</td></tr>
+                            <tr><td>Games</td><td class="text-center">{{ split.stat.gamesPlayed }}</td></tr>
+                            <tr><td>GS</td><td class="text-center">{{ split.stat.gamesStarted }}</td></tr>
+                            <tr><td>Innings</td><td class="text-center">{{ split.stat.inningsPitched }}</td></tr>
+                            <tr><td>Hits</td><td class="text-center">{{ split.stat.hits }}</td></tr>
+                            <tr><td>SO</td><td class="text-center">{{ split.stat.strikeOuts }}</td></tr>
+                            <tr><td>WHIP</td><td class="text-center fw-bold">{{ split.stat.whip }}</td></tr>
+                            <tr><td>BB</td><td class="text-center">{{ split.stat.baseOnBalls }}</td></tr>
+                            {% empty %}
+                            <tr><td colspan="2" class="text-center">No projections available</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Last 10 Games Details on the Right -->
+            <div class="col-lg-7 mb-4">
+                {% if last_10_pitching_logs %}
+                <h3 class="mb-3">Last 10 Games Details</h3>
+                <div class="table-responsive shadow-sm">
+                    <table class="table table-sm table-hover table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Opponent</th>
+                                <th class="text-center">IP</th>
+                                <th class="text-center">H</th>
+                                <th class="text-center">R</th>
+                                <th class="text-center">ER</th>
+                                <th class="text-center">BB</th>
+                                <th class="text-center">SO</th>
+                                <th class="text-center">HR</th>
+                                <th class="text-center">ERA</th>
+                                <th class="text-center">WHIP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in last_10_pitching_logs %}
+                            <tr>
+                                <td>{{ log.date }}</td>
+                                <td>{{ log.opponent.name }}</td>
+                                <td class="text-center">{{ log.stat.inningsPitched }}</td>
+                                <td class="text-center">{{ log.stat.hits }}</td>
+                                <td class="text-center">{{ log.stat.runs }}</td>
+                                <td class="text-center">{{ log.stat.earnedRuns }}</td>
+                                <td class="text-center">{{ log.stat.baseOnBalls }}</td>
+                                <td class="text-center">{{ log.stat.strikeOuts }}</td>
+                                <td class="text-center">{{ log.stat.homeRuns }}</td>
+                                <td class="text-center">{{ log.stat.era }}</td>
+                                <td class="text-center fw-bold">{{ log.stat.whip }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No recent game logs available for the selected season.</p>
+                {% endif %}
+            </div>
+
+            <!-- oOPS Performance Trend across full page -->
+            <div class="col-12">
+                {% include "partials/pitching_trend.html" %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const layoutConfig = {
+            margin: { t: 30, b: 40, l: 40, r: 20 },
+            font: { family: 'Inter, sans-serif' },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            xaxis: { showgrid: false },
+            showlegend: false
+        };
+    });
+</script>
+{% endblock %}

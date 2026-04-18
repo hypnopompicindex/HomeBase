@@ -1,0 +1,112 @@
+<div id="opsPlusChartContainer">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">OPS Performance Trend</h5>
+            </div>
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label for="seasonSelectHitting" class="small text-muted">Season:</label>
+                </div>
+                <div class="col-auto">
+                    <select name="season" id="seasonSelectHitting" class="form-select form-select-sm" 
+                            hx-get="{% url 'player_detail' player.id %}" 
+                            hx-target="#opsPlusChartContainer" 
+                            hx-swap="outerHTML"
+                            hx-trigger="change">
+                        {% for s in available_seasons %}
+                        <option value="{{ s }}" {% if s == selected_season %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            {% if hitting_trend %}
+            <div id="opsPlusChart" style="height: 250px;"></div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <p class="mb-0">No hitting data available for {{ selected_season }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% if hitting_trend %}
+        <div class="card-footer bg-light small text-muted">
+            Baseline ({{ league_avg_ops }}) represents the league average OPS for {{ selected_season }}.
+        </div>
+        {% endif %}
+    </div>
+    {% if hitting_trend %}
+    <script>
+        (function() {
+            const layoutConfig = {
+                margin: { t: 30, b: 40, l: 40, r: 20 },
+                font: { family: 'Inter, sans-serif' },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                xaxis: { showgrid: false },
+                showlegend: false
+            };
+            const trendDates = [{% for day in hitting_trend %}'{{ day.date }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+            const opsData = [{% for day in hitting_trend %}{{ day.ops }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+            const rollingOpsData = [{% for day in hitting_trend %}{{ day.rolling_ops }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+            const barTrace = {
+                x: trendDates,
+                y: opsData,
+                type: 'bar',
+                name: 'Game OPS',
+                marker: { color: '#0d6efd', opacity: 0.7 }
+            };
+
+            const waveTrace = {
+                x: trendDates,
+                y: rollingOpsData,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: { shape: 'spline', smoothing: 1.3, width: 3, color: '#0d6efd' },
+                name: '10-Game Avg',
+                fill: 'tozeroy',
+                fillcolor: 'rgba(13, 110, 253, 0.1)'
+            };
+
+            const baselineTrace = {
+                x: trendDates,
+                y: Array(trendDates.length).fill({{ league_avg_ops }}),
+                type: 'scatter',
+                mode: 'lines',
+                line: { dash: 'dash', width: 2, color: '#6c757d' },
+                name: 'League Avg ({{ league_avg_ops }})',
+                hoverinfo: 'none'
+            };
+
+            window.renderChart = function() {
+                const chartDiv = document.getElementById('opsPlusChart');
+                if (!chartDiv) return;
+
+                const data = [waveTrace, baselineTrace];
+
+                Plotly.newPlot(chartDiv, data, {
+                    ...layoutConfig,
+                    yaxis: { title: 'OPS', range: [0, Math.max(...opsData, 1.500)] },
+                    margin: { t: 10, b: 40, l: 40, r: 10 },
+                    showlegend: false
+                }, {responsive: true, displayModeBar: false});
+            };
+
+            const tryRender = function() {
+                const chartDiv = document.getElementById('opsPlusChart');
+                if (chartDiv && typeof Plotly !== 'undefined') {
+                    renderChart();
+                } else if (chartDiv) {
+                    // If element exists but Plotly not ready, retry in 50ms
+                    setTimeout(tryRender, 50);
+                }
+            };
+
+            // Initialize with wave chart
+            tryRender();
+        })();
+    </script>
+    {% endif %}
+</div>

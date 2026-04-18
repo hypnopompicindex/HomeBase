@@ -1,0 +1,51 @@
+<div class="standings-table-container">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>{{ division.name }}</th>
+                    <th class="text-center" style="width: 40px;">W</th>
+                    <th class="text-center" style="width: 40px;">L</th>
+                    <th class="text-center" style="width: 55px;">Pct</th>
+                    <th class="text-center" style="width: 50px;">GB</th>
+                    <th class="text-center" style="width: 50px;">L10</th>
+                    <th class="text-center" style="width: 50px;">Diff</th>
+                    {% if show_detailed_stats %}
+                    <th class="text-center" style="width: 50px;">Home</th>
+                    <th class="text-center" style="width: 50px;">Away</th>
+                    <th class="text-center" style="width: 55px;">1-Run</th>
+                    <th class="text-center" style="width: 55px;">X-Inn</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in division.teams %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ team.logo_url }}" alt="{{ team.name }}" style="width: 20px; height: 20px;" class="me-2">
+                            <a href="{% url 'team_detail' team.id %}" class="text-decoration-none text-dark fw-bold">{{ team.name }}</a>
+                        </div>
+                    </td>
+                    <td class="text-center" style="width: 40px;">{{ team.wins }}</td>
+                    <td class="text-center" style="width: 40px;">{{ team.losses }}</td>
+                    <td class="text-center text-muted" style="width: 55px;">{{ team.pct }}</td>
+                    <td class="text-center" style="width: 50px;">{{ team.games_back }}</td>
+                    <td class="text-center text-muted" style="width: 50px;">{{ team.last_ten }}</td>
+                    <td class="text-center" style="width: 50px;">{% if team.diff > 0 %}+{% endif %}{{ team.diff }}</td>
+                    {% if show_detailed_stats %}
+                    <td class="text-center text-muted" style="width: 50px;">{{ team.home_pct }}</td>
+                    <td class="text-center text-muted" style="width: 50px;">{{ team.away_pct }}</td>
+                    <td class="text-center text-muted" style="width: 55px;">{{ team.one_run_pct }}</td>
+                    <td class="text-center text-muted" style="width: 55px;">{{ team.extra_inning_pct }}</td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if show_detailed_stats %}11{% else %}7{% endif %}" class="text-center py-4 text-muted small">No standings data available for {{ division.name }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,123 @@
+Project Outline
+
+Home Base: A Team and Player Stats Application
+Task: Build a python web application from provided design templates which displays MLB news, standings, team rosters,
+and player statistics.
+
+Features your application should include:
+Landing page:
+   o Divisional standings
+   o Recent MLB news stories
+   o Each stat leader for 4 categories
+
+Standings page:
+   o Divisional standings. Same as landing with additional split columns for Home Win Pct, Away Win Pct, 1 Run Game Win Pct, Extra Inning Win Pct
+
+A page for each Team displaying:
+   o Player on their roster
+   o Team's news feed from MLB
+
+A page for each Player displaying:
+   o Biographical information (name, age, height, weight, etc.)
+   o Table(s) with the player's batting and/or pitching statistics by seasons, their current season projection, and their career statistics.
+      o SO% and BB% are not provided by StatsAPI and need to be calculated in the app
+   o Table with statistics of last 7 regular season games
+
+
+Leaderboards page:
+   o Statistical leaders for at least 4 Hitting and 4 Pitching categories of your choice (HR, OPS, ERA, Strikeouts, etc)
+
+Design Templates for the Home, Standings, Team, and Player pages are included which you should use as a starting point but may modify or include additional elements if you wish. The Leaderboards page has no provided design, so you can use existing elements and/or add your own visual direction.
+
+
+Template Notes
+     The container max-width is 1500px
+     The base font-size is 14px
+     The font-family is Inter
+     If a mono font is needed, the recommended pairing is Chivo Mono
+     Please note that the statistics and news feed content in the template mockups are intended as placeholders, and should be replaced by up live data from MLB and StatsAPI
+
+You can access the Project Design templates at this Dropbox link
+
+Resources
+Recent MLB News stories can be retrieved from the MLB RSS feed:
+
+MLB News
+https://www.mlb.com/feeds/news/rss.xml
+
+Team News
+https://www.mlb.com/feeds/news/rss.xml
+
+All other data is available from the MLB StatsAPI
+The domain is
+
+https://statsapi.mlb.com
+
+MLB Teams
+/api/v1/teams?sportId=1
+
+Standings (MLB)
+/api/v1/standings?leagueld=103,104
+
+Team (e.g. for id 141)
+/api/v1/teams/141
+
+Roster (e.g. for id 141)
+/api/v1/teams/141/roster
+
+Players (e.g. for id 656302)
+/api/v1/people/656302
+
+Player Stats
+/api/v1/people/656302?hydrate=stats(type=[yearByYear,yearByYearAdvanced, projected, career]), team, current Team
+
+Player Gamelogs
+/api/v1/people/656302?hydrate=stats(type=[gameLog], group=[pitching])
+
+Roster Stats
+/api/v1/teams/141/roster/Active?hydrate=person(stats(type=season))
+
+Stat Leaders
+/api/v1/stats/leaders?leaderCategories=homeRuns
+
+Available leaderCategories
+/api/v1/leagueLeaderTypes
+
+Available statTypes
+/api/v1/statTypes
+
+Available gameTypes
+/api/v1/gameTypes
+
+Tip - You can get a list of available endpoint hydrations with ?hydrate=hydrations: https://statsapi.mlb.com/api/v1/people/656302?hydrate=hydrations
+
+Graphics
+
+Here are some additional graphical resources you may want to incorporate into your project:
+
+Team Logos
+https://www.mlbstatic.com/team-logos/141.svg
+
+Player Headshots
+https://content.mlb.com/images/headshots/current/60x60/656302@2x.png
+
+Ballparks
+https://prod-gameday.mlbstatic.com/responsive-gameday-
+(e.g. id 14)
+
+assets/1.2.0/images/fields/14.svg
+
+Frameworks & Libraries
+Here are some frameworks and libraries that may help in completing your project:
+Resource
+Description
+Bootstrap 5
+Frontend Framework
+FontAwesome
+Icon Library
+D3.js
+JavaScript Visualization Library
+Plotly.js
+JavaScript Visualization Library
+SOLite
+Lightweight SQL database
