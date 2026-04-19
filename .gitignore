@@ -23,3 +23,6 @@ staticfiles/
 # System
 .DS_Store
 Thumbs.db
+
+# Environment Variables
+.env

@@ -4,6 +4,43 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime
+import email.utils
+import logging
+
+logger = logging.getLogger(__name__)
+
+class MLBNetworkUtils:
+    """
+    Utility class for making robust network requests to MLB services.
+    """
+    DEFAULT_HEADERS = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+    }
+
+    @staticmethod
+    def make_request(url, headers=None):
+        """
+        Makes a GET request with enhanced headers to avoid 403 Forbidden errors.
+        """
+        req_headers = MLBNetworkUtils.DEFAULT_HEADERS.copy()
+        if headers:
+            req_headers.update(headers)
+
+        try:
+            req = urllib.request.Request(url, headers=req_headers)
+            with urllib.request.urlopen(req, timeout=15) as response:
+                if response.status == 200:
+                    return response.read()
+                else:
+                    logger.error(f"Error: Received status code {response.status} from {url}")
+                    return None
+        except Exception as e:
+            logger.error(f"Request failed for {url}: {e}")
+            return None
 
 class MLBNewsService:
     BASE_RSS_URL = "https://www.mlb.com/feeds/news/rss.xml"
@@ -20,17 +57,10 @@ class MLBNewsService:
         else:
             url = cls.BASE_RSS_URL
 
-        try:
-            with urllib.request.urlopen(url) as response:
-                if response.status == 200:
-                    xml_data = response.read()
-                    return cls._parse_rss(xml_data)
-                else:
-                    print(f"Error: Received status code {response.status}")
-                    return []
-        except Exception as e:
-            print(f"Error fetching RSS feed from {url}: {e}")
-            return []
+        xml_data = MLBNetworkUtils.make_request(url)
+        if xml_data:
+            return cls._parse_rss(xml_data)
+        return []
 
     @staticmethod
     def _parse_rss(xml_data):
@@ -49,17 +79,11 @@ class MLBNewsService:
                 pub_date = pub_date_str
                 if pub_date_str:
                     try:
-                        # RSS standard format: "Sun, 12 Apr 2026 20:29:00 GMT"
-                        # We use %z to handle GMT or other offsets if present. 
-                        # Note: %z in some Python versions might not handle "GMT" correctly if it's not "+0000"
-                        # but standard RSS often uses GMT.
-                        pub_date = datetime.strptime(pub_date_str, "%a, %d %b %Y %H:%M:%S %Z")
-                    except ValueError:
-                        try:
-                            # Fallback if timezone format is slightly different
-                            pub_date = datetime.strptime(pub_date_str, "%a, %d %b %Y %H:%M:%S %z")
-                        except ValueError:
-                            pub_date = pub_date_str
+                        # Use email.utils to robustly parse RFC 2822 dates (standard for RSS)
+                        pub_date = email.utils.parsedate_to_datetime(pub_date_str)
+                    except (ValueError, TypeError) as e:
+                        logger.debug(f"Error parsing pubDate '{pub_date_str}': {e}")
+                        pub_date = pub_date_str
 
                 news_items.append({
                     "title": item.findtext("title"),
@@ -70,7 +94,7 @@ class MLBNewsService:
                     "image": item.find("image").get("href") if item.find("image") is not None else None,
                 })
         except ET.ParseError as e:
-            print(f"Error parsing XML data: {e}")
+            logger.error(f"Error parsing XML data: {e}")
         
         return news_items
 
@@ -87,16 +111,13 @@ class MLBStatsService:
             query_string = urllib.parse.urlencode(params)
             url = f"{url}?{query_string}"
 
-        try:
-            with urllib.request.urlopen(url) as response:
-                if response.status == 200:
-                    return json.loads(response.read().decode())
-                else:
-                    print(f"Error: Received status code {response.status}")
-                    return None
-        except Exception as e:
-            print(f"Error making request to {url}: {e}")
-            return None
+        data = MLBNetworkUtils.make_request(url)
+        if data:
+            try:
+                return json.loads(data.decode())
+            except json.JSONDecodeError as e:
+                logger.error(f"Failed to decode JSON from {url}: {e}")
+        return None
 
     @classmethod
     def get_standings(cls, league_id="103,104", season=None):

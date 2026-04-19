@@ -37,6 +37,13 @@ HomeBase is a Django-based web application that displays MLB news, standings, te
    pip install -r requirements.txt
    ```
 
+4. **Set up Environment Variables**:
+   Copy the example environment file and update it with your settings:
+   ```bash
+   cp .env.example .env
+   ```
+   *Note: On the production server, make sure to set `DEBUG=False` and add your droplet's IP or domain to `ALLOWED_HOSTS` in the `.env` file.*
+
 ## Running the Application
 
 1. **Apply Migrations**:
